@@ -623,7 +623,7 @@
                 playerVars: {
                     'autoplay': 0,
                     'controls': 0,
-                    'start': 303, // Starts at 5:03
+                    'start': 303, // Starts exactly at 5:03
                     'loop': 1,
                     'playlist': 'GwyXQO0tSW4'
                 },
@@ -634,23 +634,27 @@
             });
         }
 
-        // Setup global triggers once ready
+        // Setup triggers on click or scroll and ensure volume is active
         function onPlayerReady(event) {
+            if (player && typeof player.setVolume === 'function') {
+                player.unMute(); 
+                player.setVolume(100); 
+            }
+            // Triggers for click, touch, and scroll
             document.addEventListener('click', handleFirstInteraction);
             document.addEventListener('touchstart', handleFirstInteraction);
             document.addEventListener('scroll', handleFirstInteraction);
         }
 
-        // Fire music on the user's very first action
+        // Fire music automatically on any action
         function handleFirstInteraction(e) {
-            // Prevent double firing if they clicked the music button directly
             if (e.target.closest('#music-toggle-btn')) return; 
 
             if (!musicInteracted && player && typeof player.playVideo === 'function') {
                 musicInteracted = true;
                 player.playVideo();
                 
-                // Remove triggers so it doesn't try to restart on every click/scroll
+                // Clean up listeners immediately so it doesn't spam trigger
                 document.removeEventListener('click', handleFirstInteraction);
                 document.removeEventListener('touchstart', handleFirstInteraction);
                 document.removeEventListener('scroll', handleFirstInteraction);
